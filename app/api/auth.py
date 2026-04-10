@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
-from app.core.deps import get_current_user, require_admin
+from app.core.deps import get_current_user, require_roles
 from app.db.database import get_db
 from app.schemas.user import UserCreate
 from app.models.user import User
@@ -48,7 +48,7 @@ async def login(form_data: OAuth2PasswordRequestForm = Depends(), db: AsyncSessi
     return {"access_token": token, "token_type": "bearer"}
 
 @router.get("/GetUser")
-async def get_user(db:AsyncSession = Depends(get_db) , user:dict = Depends(require_admin)):
+async def get_user(db:AsyncSession = Depends(get_db) , user:dict = Depends(require_roles(["admin"]))):
     result = await db.execute(select(User))
     users = result.scalars().all()
     return users

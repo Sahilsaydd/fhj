@@ -14,7 +14,12 @@ async def get_current_user(token: str = Depends(oauth2_scheme)):
         raise HTTPException(status_code=401, detail="Invalid Token")
     
 
-async def require_admin(user: dict = Depends(get_current_user)):
-    if(user.get("role")!="admin"):
-        raise HTTPException(status_code=403 , detail="Admin Accesss Required")
-    return user
+def require_roles(allowed_roles: list):
+    async def role_checker(user: dict = Depends(get_current_user)):
+        if user.get("role") not in allowed_roles:
+            raise HTTPException(
+                status_code=403,
+                detail=f"Access denied. Allowed roles: {allowed_roles}"
+            )
+        return user
+    return role_checker
